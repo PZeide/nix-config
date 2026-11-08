@@ -16,6 +16,9 @@
     keychronRules = ''
       # Allow all devices with idVendor=3434 (which is the case for Keychron Q1 HE)
       KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3434", MODE="0660", TAG+="uaccess"
+
+      # Hide the Q1 HE's analog gamepad interface so games select a real controller.
+      SUBSYSTEM=="input", ATTRS{idVendor}=="3434", ATTRS{idProduct}=="0b10", ENV{ID_INPUT_JOYSTICK}=="1", ENV{ID_INPUT_JOYSTICK}=""
     '';
 
     lamzuRules = ''

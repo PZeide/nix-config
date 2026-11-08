@@ -68,15 +68,7 @@
 
           # Add tag game to games
           {
-            match.class = "^(genshinimpact\\.exe)$";
-            tag = "+game";
-          }
-          {
-            match.class = "^(starrail\\.exe)$";
-            tag = "+game";
-          }
-          {
-            match.class = "^(zenlesszonezero\\.exe)$";
+            match.class = "^(steam_proton)$";
             tag = "+game";
           }
           {

@@ -26,12 +26,14 @@
     };
 
     locale.enable = true;
+    loader.enable = true;
 
     network = {
       enable = true;
       enableWireless = true;
       enableCloudflareDns = true;
       enableFirewall = true;
+      useNetworkDnsConnections = ["Wired Work 1"];
     };
 
     security = {

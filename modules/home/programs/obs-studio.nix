@@ -6,8 +6,6 @@
 }: {
   options.zeide.programs.obs-studio = with lib; {
     enable = mkEnableOption "obs-studio";
-    enableAlsaSupport = mkEnableOption "alsa in/out support";
-    enablePulseaudioSupport = mkEnableOption "pulseaudio in/out support";
   };
 
   config = let
@@ -17,11 +15,7 @@
       programs.obs-studio = {
         enable = true;
 
-        package = pkgs.obs-studio.override {
-          # cuda support is managed by config.cudaSupport (system wide)
-          alsaSupport = cfg.enableAlsaSupport;
-          pulseaudioSupport = cfg.enablePulseaudioSupport;
-        };
+        package = pkgs.obs-studio;
 
         plugins = with pkgs.obs-studio-plugins; [
           obs-vkcapture

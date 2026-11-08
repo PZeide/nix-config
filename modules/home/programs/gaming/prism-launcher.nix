@@ -18,9 +18,10 @@
           gamemodeSupport = true;
 
           jdks = lib.optionals cfg.enableAllJdks [
-            zulu8
+            (zulu8.override {gtkSupport = false;})
             zulu17
-            zulu
+            zulu21
+            zulu25
           ];
         })
       ];

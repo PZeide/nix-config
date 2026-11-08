@@ -19,12 +19,35 @@ in {
       hyprland = {
         enable = true;
 
+        extraConfig = ''
+          hl.on("workspace.created", function(ws)
+            if ws.name == "special:cider" and ws.is_empty then
+              hl.exec_cmd("${wrapAppUnit "cider"}", { workspace = ws.name .. " silent" })
+            end
+          end)
+        '';
+
         monitors = [
           {
             output = "eDP-1";
             mode = "1920x1080@144";
             position = "0x0";
             scale = 1;
+          }
+
+          # Work Displays
+          {
+            output = "desc:Philips Consumer Electronics Company PHL 24B1U5301 UK02319012501";
+            mode = "1920x1080@60";
+            position = "-1920x0";
+            scale = 1;
+          }
+          {
+            output = "desc:Philips Consumer Electronics Company PHL 242B1 UHB2334021535";
+            mode = "1920x1080@60";
+            position = "-3840x0";
+            scale = 1;
+            vrr = 0;
           }
         ];
 
@@ -50,15 +73,6 @@ in {
 
           (bind "SUPER + X" ''hl.dsp.workspace.toggle_special("cider")'')
         ];
-
-        rules = {
-          workspaces = [
-            {
-              workspace = "special:cider";
-              on_created_empty = wrapAppUnit "cider";
-            }
-          ];
-        };
 
         plugins = {
           hyprsplit.enable = true;
@@ -102,7 +116,9 @@ in {
 
         development = {
           enable = true;
-          enableAzureCli = true;
+
+          # FIXME: https://github.com/NixOS/nixpkgs/issues/575989
+          enableAzureCli = false;
         };
       };
 
@@ -115,7 +131,7 @@ in {
         teams = true;
         bruno = true;
         onlyoffice = true;
-        krita = true;
+        krita = false;
 
         webapps = {
           keychronLauncher = true;
@@ -182,8 +198,8 @@ in {
     shell.fish.enable = true;
 
     theme = {
-      face = asset "theme/fefe/face.jpg";
-      wallpaper = asset "theme/fefe/wallpaper-alt.jpg";
+      face = asset "theme/zhuyuan/face.png";
+      wallpaper = asset "theme/zhuyuan/wallpaper.jpg";
       scheme = "content";
 
       gtk.enable = true;

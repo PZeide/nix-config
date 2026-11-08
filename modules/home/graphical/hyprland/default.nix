@@ -9,6 +9,14 @@
   options.zeide.graphical.hyprland = with lib; {
     enable = mkEnableOption "home manager configuration of hyprland";
 
+    extraConfig = mkOption {
+      type = types.lines;
+      default = "";
+      description = ''
+        Extra Lua configuration appended to the generated Hyprland configuration.
+      '';
+    };
+
     monitors = mkOption {
       type = with types; listOf attrs;
       default = [];
@@ -126,6 +134,7 @@
         portalPackage = osConfig.programs.hyprland.portalPackage;
 
         configType = "lua";
+        extraConfig = cfg.extraConfig;
 
         settings = {
           monitor =

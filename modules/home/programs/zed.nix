@@ -86,6 +86,7 @@
             "neocmake"
             "nix"
             "oxc"
+            "php"
             "qml"
             "slang"
             "snippets"
@@ -94,6 +95,7 @@
             "terraform"
             "toml"
             "typespec"
+            "tsgo"
             "vue"
             "xml"
             "zig"
@@ -138,11 +140,23 @@
             metrics = false;
           };
 
-          languages.Nix = {
-            language_servers = ["nixd" "!nil"];
-            formatter.external = {
-              command = "alejandra";
-              arguments = ["--quiet" "--"];
+          languages = {
+            Nix = {
+              language_servers = ["nixd" "!nil"];
+              formatter.external = {
+                command = "alejandra";
+                arguments = ["--quiet" "--"];
+              };
+            };
+
+            PHP = {
+              language_servers = [
+                "phpantom"
+                "!phpactor"
+                "!intelephense"
+                "!phptools"
+                "..."
+              ];
             };
           };
         };

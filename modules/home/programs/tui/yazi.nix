@@ -112,7 +112,7 @@ in {
           opener = {
             extract = [
               {
-                run = "ouch d -y \"$@\"";
+                run = "ouch d -y %s";
                 desc = "Extract here with ouch";
               }
             ];
@@ -158,7 +158,7 @@ in {
         initLua = ''
           -- Visual
           require("full-border"):setup({
-            type = ui.Border.ROUNDED,
+            set = "rounded",
           })
 
           require("starship"):setup()
