@@ -1,6 +1,7 @@
 {
   lib,
   config,
+  hyprlandLib,
   osConfig,
   inputs,
   system,
@@ -64,25 +65,7 @@
   config = let
     cfg = config.zeide.graphical.hyprland;
 
-    mkBezierCurve = name: first: second: {
-      _args = [
-        name
-        {
-          type = "bezier";
-          points = [
-            first
-            second
-          ];
-        }
-      ];
-    };
-
-    mkAnimation = leaf: speed: bezier: style:
-      {
-        inherit leaf speed bezier;
-        enabled = true;
-      }
-      // lib.optionalAttrs (style != null) {inherit style;};
+    inherit (hyprlandLib) mkAnimation mkBezierCurve;
   in
     lib.mkIf cfg.enable {
       assertions = [

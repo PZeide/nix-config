@@ -1,5 +1,6 @@
 {
   config,
+  hyprlandLib,
   osConfig,
   lib,
   ...
@@ -17,24 +18,7 @@
   config = let
     cfg = config.zeide.graphical.hyprland.binds;
 
-    mkLua = lib.generators.mkLuaInline;
-
-    exec = command: ''hl.dsp.exec_cmd(${builtins.toJSON command})'';
-
-    bind = key: dispatcher: {
-      _args = [
-        key
-        (mkLua dispatcher)
-      ];
-    };
-
-    bindWith = opts: key: dispatcher: {
-      _args = [
-        key
-        (mkLua dispatcher)
-        opts
-      ];
-    };
+    inherit (hyprlandLib) bind bindWith exec;
 
     workspace = target:
       if config.zeide.graphical.hyprland.plugins.hyprsplit.enable

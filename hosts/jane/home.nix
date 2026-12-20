@@ -1,18 +1,9 @@
 {
   asset,
-  lib,
-  pkgs,
+  hyprlandLib,
   ...
 }: let
-  appLaunchPrefix = "${pkgs.app2unit}/bin/app2unit -s a --";
-  wrapAppUnit = app: "${appLaunchPrefix} ${app}";
-
-  bind = key: dispatcher: {
-    _args = [
-      key
-      (lib.generators.mkLuaInline dispatcher)
-    ];
-  };
+  inherit (hyprlandLib) bind bindApp wrapAppUnit;
 in {
   zeide = {
     graphical = {
@@ -67,9 +58,9 @@ in {
         ];
 
         binds.extra = [
-          (bind "SUPER + Q" ''hl.dsp.exec_cmd("${wrapAppUnit "kitty"}")'')
-          (bind "SUPER + E" ''hl.dsp.exec_cmd("${wrapAppUnit "kitty yazi"}")'')
-          (bind "SUPER + B" ''hl.dsp.exec_cmd("${wrapAppUnit "zen-beta"}")'')
+          (bindApp "SUPER + Q" "kitty")
+          (bindApp "SUPER + E" "kitty yazi")
+          (bindApp "SUPER + B" "zen-beta")
 
           (bind "SUPER + X" ''hl.dsp.workspace.toggle_special("cider")'')
         ];

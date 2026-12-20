@@ -4,6 +4,7 @@
   system,
   config,
   inputs,
+  pkgs,
   ...
 }: {
   imports = [inputs.home-manager.nixosModules.home-manager];
@@ -17,6 +18,7 @@
       inherit asset host system inputs;
       inherit (config.age) secrets;
 
+      hyprlandLib = pkgs.callPackage ../lib/hyprland.nix {};
       homeMod = module: ./home/${module}.nix;
     };
 
