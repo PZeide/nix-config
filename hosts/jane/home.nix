@@ -182,8 +182,8 @@ in {
     shell.fish.enable = true;
 
     theme = {
-      face = asset "theme/feixiao/face.png";
-      wallpaper = asset "theme/feixiao/wallpaper.jpg";
+      face = asset "theme/topaz/face.png";
+      wallpaper = asset "theme/topaz/wallpaper.png";
       scheme = "content";
 
       gtk.enable = true;
