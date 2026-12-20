@@ -113,20 +113,13 @@ in {
       cli = {
         essentials.enable = true;
         fastfetch.enable = true;
-
-        development = {
-          enable = true;
-
-          # FIXME: https://github.com/NixOS/nixpkgs/issues/575989
-          enableAzureCli = false;
-        };
+        development.enable = true;
       };
 
       graphical = {
         loupe = true;
         papers = true;
         cider = true;
-        proton-pass = true;
         proton-vpn = true;
         teams = true;
         bruno = true;
@@ -155,7 +148,7 @@ in {
 
       nix-index.enable = true;
       obs-studio.enable = true;
-      vesktop.enable = true;
+      discord-phoenix.enable = true;
 
       zed = {
         enable = true;
@@ -190,7 +183,7 @@ in {
           pdf = ["org.gnome.Papers.desktop"];
           terminal = ["kitty.desktop"];
           archive = ["yazi-kitty.desktop"];
-          discord = ["vesktop.desktop"];
+          discord = ["com.discord.libdiscord.desktop"];
         };
       };
     };
@@ -198,8 +191,8 @@ in {
     shell.fish.enable = true;
 
     theme = {
-      face = asset "theme/zhuyuan/face.png";
-      wallpaper = asset "theme/zhuyuan/wallpaper.jpg";
+      face = asset "theme/feixiao/face.png";
+      wallpaper = asset "theme/feixiao/wallpaper.jpg";
       scheme = "content";
 
       gtk.enable = true;

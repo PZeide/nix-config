@@ -67,17 +67,10 @@
     };
 
     gaming = {
+      enableDiscordRpcBridge = true;
       useCachyKernel = true;
       exposeNvidiaGpu = true;
-
-      gacha = {
-        enableGI = true;
-        enableHSR = true;
-        enableZZZ = true;
-      };
-
       gamemode.enable = true;
-
       optimizations.enable = true;
       steam.enable = true;
     };

@@ -8,6 +8,7 @@
     enable = mkEnableOption "network config";
     enableWireless = mkEnableOption "wireless (using wpa_supplicant)";
     enableCloudflareDns = mkEnableOption "Cloudflare DNS with DoT";
+
     useNetworkDnsConnections = mkOption {
       type = types.listOf types.str;
       default = [];
@@ -18,6 +19,7 @@
         activation, DHCP renewal, and reapply. Saved profiles are not modified.
       '';
     };
+
     enableFirewall = mkOption {
       type = types.bool;
       default = false;
@@ -78,7 +80,6 @@
 
         firewall = {
           enable = cfg.enableFirewall;
-          # Required by some VPN services
           checkReversePath = "loose";
         };
       };

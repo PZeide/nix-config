@@ -29,11 +29,11 @@
 }:
 stdenv.mkDerivation rec {
   pname = "cider";
-  version = "4.0.9.1";
+  version = "4.1.0";
 
   src = fetchurl {
-    url = "https://repo.cider.sh/arch/cider-v${version}-linux-x64.pkg.tar.zst";
-    hash = "sha256-qze3FsiDtunXFIJkF235OBK/PsfspGp4kKviovxXwWA=";
+    url = "https://repo.cider.sh/arch/x64/cider-v${version}-x64.pkg.tar.zst";
+    hash = "sha256-z7/T8SH0KnOg7+2FHgXBt91K7D/p0z9sJBeqrDfcfrc=";
   };
 
   nativeBuildInputs = [
@@ -76,6 +76,10 @@ stdenv.mkDerivation rec {
   installPhase = ''
     runHook preInstall
 
+    # The x86_64 Arch package bundles Koffi binaries for every supported OS.
+    koffiBuild=lib/cider/resources/app.asar.unpacked/dist/main/node_modules/koffi/build/koffi
+    find "$koffiBuild" -mindepth 1 -maxdepth 1 -type d ! -name linux_x64 -exec rm -r -- {} +
+
     mkdir -p $out/{lib,share}
 
     cp -r lib/cider $out/lib
@@ -85,6 +89,8 @@ stdenv.mkDerivation rec {
 
     mkdir -p $out/share/applications
     install -m644 share/applications/cider.desktop $out/share/applications/cider.desktop
+    substituteInPlace "$out/share/applications/cider.desktop" \
+      --replace-fail "StartupWMClass=Cider" "StartupWMClass=sh.cider.cider"
 
     runHook postInstall
   '';
@@ -103,6 +109,6 @@ stdenv.mkDerivation rec {
     homepage = "https://cider.sh";
     mainProgram = "cider";
     license = lib.licenses.unfree;
-    platforms = lib.platforms.linux;
+    platforms = ["x86_64-linux"];
   };
 }

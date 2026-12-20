@@ -31,7 +31,6 @@
 
     development = {
       enable = mkEnableOption "misc development tools";
-      enableAzureCli = mkEnableOption "azure cli (with some extensions)";
     };
   };
 
@@ -265,15 +264,6 @@
           inputs.devenv.packages.${system}.default
           dive
           kubectl
-          hurl
-        ];
-      })
-
-      (lib.mkIf cfg.development.enableAzureCli {
-        home.packages = with pkgs; [
-          (azure-cli.withExtensions [
-            azure-cli.extensions.bastion
-          ])
         ];
       })
     ];

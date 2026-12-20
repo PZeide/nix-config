@@ -177,7 +177,6 @@ in {
           })
 
           require("recycle-bin"):setup()
-          require("restore"):setup()
 
           -- Other
           Status:children_add(function()
@@ -252,11 +251,7 @@ in {
               run = "plugin recycle-bin";
               desc = "Open Recycle Bin menu";
             }
-            {
-              on = "u";
-              run = "plugin restore";
-              desc = "Restore last deleted files/folders";
-            }
+
             {
               on = ["c" "i"];
               run = "plugin lazygit";
@@ -283,7 +278,6 @@ in {
           bunny = inputs.bunny-yazi;
           chmod = chmod;
           recycle-bin = recycle-bin;
-          restore = restore;
           lazygit = lazygit;
         };
       };

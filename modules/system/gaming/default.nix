@@ -5,6 +5,8 @@
   ...
 }: {
   options.zeide.gaming = with lib; {
+    enableDiscordRpcBridge = mkEnableOption "the Wine Discord RPC bridge in supported Proton builds";
+
     useCachyKernel = mkOption {
       type = types.bool;
       default = false;
@@ -19,7 +21,6 @@
   };
 
   imports = [
-    ./gacha.nix
     ./gamemode.nix
     ./optimizations.nix
     ./steam.nix
@@ -30,9 +31,14 @@
   in {
     boot.kernelPackages = lib.mkIf cfg.useCachyKernel (lib.mkForce pkgs.cachyosKernels.linuxPackages-cachyos-latest);
 
-    environment.variables = lib.mkIf cfg.exposeNvidiaGpu {
-      WINE_HIDE_NVIDIA_GPU = 0;
-      PROTON_HIDE_NVIDIA_GPU = 0;
-    };
+    environment.variables = lib.mkMerge [
+      (lib.mkIf cfg.exposeNvidiaGpu {
+        WINE_HIDE_NVIDIA_GPU = 0;
+        PROTON_HIDE_NVIDIA_GPU = 0;
+      })
+      (lib.mkIf cfg.enableDiscordRpcBridge {
+        PROTON_DISCORD_BRIDGE = "1";
+      })
+    ];
   };
 }

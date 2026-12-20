@@ -12,7 +12,8 @@
   config = let
     cfg = config.zeide.programs.jetbrains;
   in {
-    home.packages = lib.optional cfg.idea.enable pkgs.jetbrains.idea
-      ++ lib.optional cfg.datagrip.enable pkgs.jetbrains.datagrip;
+    home.packages =
+      lib.optional cfg.idea.enable pkgs.intellij-idea
+      ++ lib.optional cfg.datagrip.enable pkgs.datagrip;
   };
 }

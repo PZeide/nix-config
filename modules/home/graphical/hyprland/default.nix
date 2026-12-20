@@ -110,7 +110,8 @@
 
         configFile."shiny/portal-config.toml".text = ''
           max_fps = 0
-          allow_screencast_shm = false
+          screencast_buffer_mode = auto
+          screenshot_png_compression = fast
         '';
 
         portal = {
@@ -149,54 +150,37 @@
             ];
 
           curve = [
-            (mkBezierCurve "expressiveFastSpatial" [0.42 1.67] [0.21 0.90])
-            (mkBezierCurve "expressiveSlowSpatial" [0.39 1.29] [0.35 0.98])
-            (mkBezierCurve "expressiveDefaultSpatial" [0.38 1.21] [0.22 1.00])
-            (mkBezierCurve "emphasizedDecel" [0.05 0.7] [0.1 1])
-            (mkBezierCurve "emphasizedAccel" [0.3 0] [0.8 0.15])
-            (mkBezierCurve "standardDecel" [0 0] [0 1])
-            (mkBezierCurve "menuDecel" [0.1 1] [0 1])
-            (mkBezierCurve "menuAccel" [0.52 0.03] [0.72 0.08])
-            (mkBezierCurve "stall" [1 (-0.1)] [0.7 0.85])
+            (mkBezierCurve "wind" [0.05 0.9] [0.1 1.05])
+            (mkBezierCurve "winIn" [0.1 1.1] [0.1 1.1])
+            (mkBezierCurve "winOut" [0.3 (-0.3)] [0 1])
+            (mkBezierCurve "liner" [1 1] [1 1])
+            (mkBezierCurve "workspaceDecel" [0.05 0.9] [0.1 1])
           ];
 
           animation = [
-            # Windows
-            (mkAnimation "windowsIn" 3 "emphasizedDecel" "popin 80%")
-            (mkAnimation "fadeIn" 3 "emphasizedDecel" null)
-            (mkAnimation "windowsOut" 2 "emphasizedDecel" "popin 90%")
-            (mkAnimation "fadeOut" 2 "emphasizedDecel" null)
-            (mkAnimation "windowsMove" 3 "emphasizedDecel" "slide")
-            (mkAnimation "border" 10 "emphasizedDecel" null)
-
-            # Layers
-            (mkAnimation "layersIn" 2.7 "emphasizedDecel" "popin 93%")
-            (mkAnimation "layersOut" 2.4 "menuAccel" "popin 94%")
-
-            # Fade
-            (mkAnimation "fadeLayersIn" 0.5 "menuDecel" null)
-            (mkAnimation "fadeLayersOut" 2.7 "stall" null)
-            (mkAnimation "fadePopupsIn" 0.5 "menuDecel" null)
-            (mkAnimation "fadePopupsOut" 2.7 "stall" null)
-
-            # Workspaces
-            (mkAnimation "workspaces" 7 "menuDecel" "slide")
-
-            # Special workspaces
-            (mkAnimation "specialWorkspaceIn" 2.8 "emphasizedDecel" "slidevert")
-            (mkAnimation "specialWorkspaceOut" 1.2 "emphasizedAccel" "slidevert")
+            (mkAnimation "windows" 6 "wind" "slide")
+            (mkAnimation "windowsIn" 4.8 "winIn" "slide")
+            (mkAnimation "windowsOut" 5 "winOut" "slide")
+            (mkAnimation "windowsMove" 5 "wind" "slide")
+            (mkAnimation "border" 1 "liner" null)
+            (mkAnimation "borderangle" 30 "liner" "once")
+            (mkAnimation "fade" 10 "default" null)
+            (mkAnimation "fadeIn" 8 "default" null)
+            (mkAnimation "fadePopupsIn" 1 "default" null)
+            (mkAnimation "fadePopupsOut" 0.8 "default" null)
+            (mkAnimation "workspaces" 4.5 "workspaceDecel" "slide")
           ];
 
           device = cfg.perDeviceConfigurations;
 
           config = {
             general = {
+              allow_tearing = true;
               border_size = 2;
               gaps_in = 6;
               gaps_out = 12;
-              resize_on_border = true;
               hover_icon_on_border = false;
-              allow_tearing = true;
+              resize_on_border = true;
             };
 
             decoration = {
@@ -207,6 +191,12 @@
                 enabled = true;
                 size = 3;
                 passes = 2;
+                variant = "acrylic";
+
+                acrylic = {
+                  clarity = 0.60;
+                  refraction = 24.0;
+                };
               };
 
               shadow = {

@@ -58,46 +58,70 @@
             "{aecec67f-0d10-4fa7-b7c7-609a2db280cf}" = "violentmonkey";
           };
 
-          "3rdparty".Extensions."uBlock0@raymondhill.net" = {
-            adminSettings = {
-              selectedFilterLists = [
-                "ublock-filters"
-                "ublock-badware"
-                "ublock-privacy"
-                "ublock-unbreak"
-                "ublock-quick-fixes"
-                "ublock-annoyances"
-                "easylist"
-                "easylist-annoyances"
-                "easylist-chat"
-                "easylist-newsletters"
-                "easylist-notifications"
-                "easyprivacy"
-                "urlhaus-1"
-                "plowe-0"
-                "https://github.com/DandelionSprout/adfilt/raw/master/LegitimateURLShortener.txt"
-              ];
-            };
+          "3rdparty".Extensions."uBlock0@raymondhill.net".toOverwrite = {
+            selectedFilterLists = [
+              "ublock-filters"
+              "ublock-badware"
+              "ublock-privacy"
+              "ublock-unbreak"
+              "ublock-quick-fixes"
+              "ublock-annoyances"
+              "easylist"
+              "easylist-annoyances"
+              "easylist-chat"
+              "easylist-newsletters"
+              "easylist-notifications"
+              "easyprivacy"
+              "urlhaus-1"
+              "plowe-0"
+              "https://github.com/DandelionSprout/adfilt/raw/master/LegitimateURLShortener.txt"
+            ];
           };
         };
 
         profiles.default = with config.lib.stylix.colors.withHashtag; {
           isDefault = true;
 
-          userChrome = ''
+          extensionButtons = {
+            "nav-bar" = [
+              "78272b6fa58f4a1abaac99321d503a20@proton.me"
+            ];
+          };
 
-          '';
+          containersForce = true;
+          containers = {
+            Personal = {
+              color = "purple";
+              icon = "fingerprint";
+              id = 1;
+            };
 
-          userContent = ''
+            Work = {
+              color = "blue";
+              icon = "briefcase";
+              id = 2;
+            };
+          };
 
-          '';
+          spacesForce = true;
+          spaces = {
+            Personal = {
+              position = 1000;
+              icon = "🏠";
+              container = 1;
+            };
 
-          mods = [
-            "642854b5-88b4-4c40-b256-e035532109df" # zen transparent
-            "906c6915-5677-48ff-9bfc-096a02a72379" # floating status bar
-            "253a3a74-0cc4-47b7-8b82-996a64f030d5" # floating history
-            "a6335949-4465-4b71-926c-4a52d34bc9c0" # better find bar
-          ];
+            Work = {
+              position = 2000;
+              icon = "💼";
+              container = 2;
+            };
+          };
+
+          sine = {
+            enable = true;
+            mods = ["Arc-2.0" "Context Menu Icons"];
+          };
 
           search = {
             force = true;
@@ -114,7 +138,8 @@
 
               "google".metaData.hidden = true;
               "ddg".metaData.hidden = true;
-              "qwant".metaData.hidden = true;
+              "bing".metaData.hidden = true;
+              "perplexity".metaData.hidden = true;
               "wikipedia".metaData.hidden = true;
             };
           };
@@ -162,15 +187,9 @@
             "zen.view.use-single-toolbar" = false;
             "zen.urlbar.replace-newtab" = false;
 
-            # Transparent preferences
-            "mod.sameerasw.zen_transparent_sidebar_enabled" = true;
-            "mod.sameerasw.zen_transparent_glance_enabled" = true;
-            "mod.sameerasw.zen_bg_color_enabled" = true;
-            "mod.sameerasw_zen_empty_tab_logo" = 1;
-            "mod.sameerasw.zen_transparency_color" = "${base00}96";
-            "mod.sameerasw.zen_tab_switch_anim" = true;
-            "mod.sameerasw.zen_urlbar_zoom_anim" = true;
-            "mod.sameerasw.zen_trackpad_anim" = true;
+            # Arc 2.0 settings
+            "arc-font" = "SUSE";
+            "arc-menu-icon" = false;
           };
         };
       };

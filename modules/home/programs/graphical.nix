@@ -9,7 +9,6 @@
     loupe = mkEnableOption "loupe (image viewer)";
     papers = mkEnableOption "papers (pdf viewer)";
     cider = mkEnableOption "cider (apple music player)";
-    proton-pass = mkEnableOption "proton-pass (password manager)";
     proton-vpn = mkEnableOption "proton-vpn (VPN)";
     teams = mkEnableOption "teams-for-linux";
     bruno = mkEnableOption "bruno (api testing)";
@@ -49,9 +48,16 @@
       (mkPackageIf "loupe" pkgs.loupe)
       (mkPackageIf "papers" pkgs.papers)
       (mkPackageIf "cider" pkgs.zeide.cider)
-      (mkPackageIf "proton-pass" pkgs.proton-pass)
       (mkPackageIf "proton-vpn" pkgs.proton-vpn)
-      (mkPackageIf "teams" pkgs.teams-for-linux)
+
+      (lib.mkIf cfg.teams {
+        home.packages = [pkgs.teams-for-linux];
+        xdg.configFile."teams-for-linux/config.json".text = builtins.toJSON {
+          multiAccount.enabled = true;
+          performance.disableGpu = false;
+        };
+      })
+
       (mkPackageIf "bruno" pkgs.bruno)
       (mkPackageIf "onlyoffice" pkgs.onlyoffice-desktopeditors)
       (mkPackageIf "krita" pkgs.krita)

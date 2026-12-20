@@ -1,0 +1,166 @@
+--- a/daemon/dbus/gkd-secret-unlock.c
++++ b/daemon/dbus/gkd-secret-unlock.c
+@@ -82,6 +82,8 @@
+ 			 G_IMPLEMENT_INTERFACE (GKD_SECRET_TYPE_DISPATCH, gkd_secret_dispatch_iface));
+ 
+ static guint unique_prompt_number = 0;
++/* Only prompts waiting for the active credential request belong in the queue. */
++static gboolean unlock_in_progress = FALSE;
+ static GQueue unlock_prompt_queue = G_QUEUE_INIT;
+ 
+ EGG_SECURE_DECLARE (secret_unlock);
+@@ -145,7 +147,6 @@
+ static gboolean
+ mark_as_complete (GkdSecretUnlock *self, gboolean dismissed)
+ {
+-	GkdSecretUnlock *other;
+ 	const char *value;
+ 	gint i;
+ 	GVariantBuilder builder;
+@@ -170,13 +171,6 @@
+ 				       g_variant_new ("(b@v)", dismissed, variant),
+ 				       NULL);
+ 
+-	/* Fire off the next item in the unlock prompt queue */
+-	other = g_queue_pop_head (&unlock_prompt_queue);
+-	if (other != NULL) {
+-		perform_next_unlock (other);
+-		g_object_unref (other);
+-	}
+-
+ 	return TRUE;
+ }
+ 
+@@ -184,22 +178,19 @@
+ on_unlock_complete (GObject *object, GAsyncResult *res, gpointer user_data)
+ {
+ 	GkdSecretUnlock *self = GKD_SECRET_UNLOCK (user_data);
+-	GkdSecretUnlock *other;
+ 	GckObject *cred;
+ 	GError *error = NULL;
+ 
+-	/* We should be at the front of the unlock queue, pop ourselves */
+-	other = g_queue_pop_head (&unlock_prompt_queue);
+-	if (other == self)
+-		g_object_unref (other);
+-	else
+-		g_warning ("unlock prompt queue is out of sync with prompts");
++	unlock_in_progress = FALSE;
+ 
+ 	/* Now process the results */
+ 	cred = gck_session_create_object_finish (GCK_SESSION (object), res, &error);
+ 
+-	/* Successfully authentication */
+-	if (cred) {
++	/* Dismiss already completed the prompt, even if the async call succeeded. */
++	if (self->completed) {
++		g_clear_object (&cred);
++
++	} else if (cred) {
+ 		g_object_unref (cred);
+ 		emit_collection_unlocked (self, self->current);
+ 		g_array_append_val (self->results, self->current);
+@@ -212,19 +203,22 @@
+ 		self->current = NULL;
+ 		mark_as_complete (self, TRUE);
+ 
+-	/* The operation was cancelled via Dismiss call */
+-	} else if (g_error_matches (error, GCK_ERROR, CKR_CANCEL)) {
+-		/* Should have been the result of a dismiss */
+-		g_return_if_fail (self->completed);
+-
+ 	/* Another error, something's broken */
+ 	} else {
+ 		g_warning ("couldn't create credential for collection: %s",
+ 			   egg_error_message (error));
++		mark_as_complete (self, TRUE);
+ 	}
+ 
+ 	g_clear_error (&error);
+ 
++	/* Some waiting collections may have been unlocked in the meantime. */
++	while (!unlock_in_progress && !g_queue_is_empty (&unlock_prompt_queue)) {
++		GkdSecretUnlock *next = g_queue_pop_head (&unlock_prompt_queue);
++		perform_next_unlock (next);
++		g_object_unref (next);
++	}
++
+ 	/* refed for async call */
+ 	g_object_unref (self);
+ }
+@@ -236,7 +230,6 @@
+ 	GckObject *collection;
+ 	GckSession *session;
+ 	gboolean locked;
+-	gboolean proceed;
+ 	gchar *objpath;
+ 
+ 	for (;;) {
+@@ -267,37 +260,32 @@
+ 			continue;
+ 		}
+ 
+-		/* Add ourselves to the unlock prompt queue */
+-		proceed = g_queue_is_empty (&unlock_prompt_queue);
+-		g_queue_push_tail (&unlock_prompt_queue, g_object_ref (self));
+-
+-		/*
+-		 * Proceed with this unlock request. The on_unlock_complete callback
+-		 * pops us back off the unlock prompt queue
+-		 */
+-		if (proceed) {
+-			common_unlock_attributes (&builder, collection);
+-			gck_builder_add_boolean (&builder, CKA_GNOME_TRANSIENT, TRUE);
+-			gck_builder_add_data (&builder, CKA_VALUE, NULL, 0);
+-
+-			session = gkd_secret_service_get_pkcs11_session (self->service, self->caller);
+-			gck_session_create_object_async (session, gck_builder_end (&builder),
+-							 self->cancellable, on_unlock_complete,
+-							 g_object_ref (self));
+-			self->current = objpath;
++		if (unlock_in_progress) {
++			g_queue_push_head (self->queued, objpath);
++			g_queue_push_tail (&unlock_prompt_queue, g_object_ref (self));
++			g_object_unref (collection);
+ 			break;
+ 		}
+ 
+-		g_object_unref (collection);
+-
+-		/*
+-		 * Already have one unlock request going on. Just wait around
+-		 * and this function will be called again later.
+-		 */
+-		if (!proceed) {
+-			g_queue_push_head (self->queued, objpath);
++		session = gkd_secret_service_get_pkcs11_session (self->service, self->caller);
++		if (session == NULL) {
++			g_object_unref (collection);
++			g_free (objpath);
++			mark_as_complete (self, TRUE);
+ 			break;
+ 		}
++
++		common_unlock_attributes (&builder, collection);
++		g_object_unref (collection);
++		gck_builder_add_boolean (&builder, CKA_GNOME_TRANSIENT, TRUE);
++		gck_builder_add_data (&builder, CKA_VALUE, NULL, 0);
++
++		unlock_in_progress = TRUE;
++		self->current = objpath;
++		gck_session_create_object_async (session, gck_builder_end (&builder),
++						 self->cancellable, on_unlock_complete,
++						 g_object_ref (self));
++		break;
+ 	}
+ }
+ 
+@@ -347,6 +335,8 @@
+ 
+ 	g_cancellable_cancel (self->cancellable);
+ 	mark_as_complete (self, TRUE);
++	if (g_queue_remove (&unlock_prompt_queue, self))
++		g_object_unref (self);
+ 
+ 	gkd_exported_prompt_complete_dismiss (skeleton, invocation);
+ 	return TRUE;

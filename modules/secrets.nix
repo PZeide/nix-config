@@ -8,6 +8,8 @@
 
   environment.systemPackages = [inputs.agenix.packages.${system}.default];
 
+  age.identityPaths = ["/var/lib/agenix/host.agekey"];
+
   age.secrets = let
     secret = file: ../secrets/${file};
   in {
